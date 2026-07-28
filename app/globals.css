@@ -1,26 +1,906 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f4f4f4;
+  --fg: #111111;
+  --font-main: "Helvetica Neue", "Nimbus Sans", "Arial", sans-serif;
+  --font-mono: "Courier New", Courier, monospace;
+  --pad: 2vw;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  cursor: default;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-main);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
+
+a,
+button {
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+  font-family: inherit;
+  background: none;
+  border: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- type ---------- */
+
+.text-hero {
+  /* H1 display size, scaled down from the original oversized clamp. */
+  font-size: clamp(1.8rem, 4.5vw, 5rem); /* was 6.5vw / 7.5rem */
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.text-large {
+  font-size: clamp(2rem, 5vw, 6rem);
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.text-medium {
+  font-size: clamp(1.4rem, 2.6vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.text-body {
+  font-size: 1.2rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  /* text-transform: uppercase; */
+}
+
+.text-micro {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.measure {
+  max-width: 760px;
+}
+
+.rotated-text {
+  writing-mode: vertical-rl;
+  transform: scale(-1);
+  position: fixed;
+  top: var(--pad);
+  left: var(--pad);
+  z-index: 100;
+}
+
+/* ---------- layout ---------- */
+
+main {
+  padding: 0 calc(var(--pad) * 3);
+  padding-left: calc(var(--pad) * 5);
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  /* Each fold fills at least one viewport (dvh with svh fallback) and centers
+     its content. min-height, not height: the dense folds (4, 6) can grow past
+     a screen rather than clipping, so no fold ever needs an internal scrollbar. */
+  min-height: 100svh;
+  min-height: 100dvh;
+  padding: 12vh 0;
+  border-bottom: 1px solid var(--fg);
+}
+
+#hero {
+  /* Exactly one viewport tall; dvh with svh fallback, per layout spec. */
+  height: 100svh;
+  height: 100dvh;
+  justify-content: center;
+  padding-top: 5vh;
+  /* Own stacking context, so the grid's negative z-index tucks behind the
+     hero content but stays in front of the page background. */
+  isolation: isolate;
+}
+
+/* Graph-paper grid of squares behind the hero; gently fades in and out. */
+#hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.14) 1px, transparent 1px);
+  background-size: 110px 110px;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #hero::before {
+    animation: hero-grid-fade 7s ease-in-out infinite;
+  }
+}
+
+/* Reduced motion: hold the grid at a steady faint level instead of pulsing. */
+@media (prefers-reduced-motion: reduce) {
+  #hero::before {
+    opacity: 0.5;
+  }
+}
+
+@keyframes hero-grid-fade {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Fold 2 is a breath: kicker, one sentence, one icon row. It fits a single
+   viewport comfortably, so it takes the same one-fold-tall treatment as the
+   hero. Denser folds (3, 4) stay on natural height until their own pass. */
+#fold2 {
+  height: 100svh;
+  height: 100dvh;
+}
+
+.scroll-cue {
+  position: absolute;
+  bottom: 3vh;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .widget {
+    transition: none;
+    transform: none;
+  }
+
+  /* The fold-5 chat demo resolves to its final state at once. */
+  .chat-msg {
+    transition: none;
+    transform: none;
+  }
+
+  .chat-typing span,
+  .chat-send,
+  .demo-header span:last-child::before {
+    animation: none;
+  }
+
+  .chat-caret {
+    display: none;
+  }
+}
+
+/* ---------- streamed tokens ---------- */
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.token {
+  opacity: 0;
+  display: inline-block;
+  white-space: pre-wrap;
+}
+
+.token.revealed {
+  opacity: 1;
+}
+
+/* ---------- widgets (atomic payloads parsed out of the stream) ---------- */
+
+.widget {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.35s ease-out, transform 0.35s ease-out;
+}
+
+.widget.rendered {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* labeled cells / stat rows */
+
+.cell-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2vw;
+  width: 100%;
+}
+
+.cell {
+  border: 1px solid var(--fg);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  justify-content: space-between;
+}
+
+.cell-row--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.cell-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.stat-num {
+  font-size: clamp(2rem, 4vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* stat chips */
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  border: 1px solid var(--fg);
+  padding: 0.35rem 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* comparison card */
+
+.compare-card {
+  border: 1px solid var(--fg);
+  max-width: 620px;
+}
+
+.compare-row {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+}
+
+.compare-row + .compare-row {
+  border-top: 1px solid var(--fg);
+}
+
+/* figures — deliberately unlike the widgets: where widgets are crisp,
+   solid-outlined white boxes, a figure reads as a recessed schematic plate,
+   a tinted fill with a muted dashed frame. */
+.fig {
+  /* Size to the diagram, not the column; left-aligned in the fold. */
+  width: fit-content;
+  max-width: 100%;
+  background: rgba(17, 17, 17, 0.05);
+  border: 1px dashed rgba(17, 17, 17, 0.4);
+  padding: 1.5rem;
+  font-family: var(--font-mono);
+}
+
+.fig-caption {
+  margin-top: 0.75rem;
+  text-align: left;
+}
+
+.tok-chip {
+  display: inline-block;
+  border: 1px dashed var(--fg);
+  padding: 2px 8px;
+  margin: 3px 4px 3px 0;
+  font-size: 0.75rem;
+}
+
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.flow-node {
+  border: 1px solid var(--fg);
+  padding: 0.6rem 0.9rem;
+}
+
+/* work grid */
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 2vw;
+  width: 100%;
+}
+
+.work-card {
+  grid-column: span 6;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--fg);
+  position: relative;
+}
+
+.work-card:nth-child(even) {
+  grid-column: 7 / 13;
+  margin-top: 10vh;
+}
+
+.work-meta {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--fg);
+  padding-bottom: 0.5rem;
+}
+
+/* impact callout — leads each work item with its outcome figure, per the
+   fold spec's "led by impact rather than scope" direction. */
+.impact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.85rem;
+  border-left: 3px solid var(--fg);
+  padding-left: 0.85rem;
+}
+
+.impact-num {
+  font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+/* Small label above a work item's integrations tag row. */
+.work-tag-label {
+  margin-bottom: -0.35rem;
+  opacity: 0.6;
+}
+
+/* bar charts */
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.bar-label {
+  width: 100px;
+  text-align: right;
+}
+
+.bar-track {
+  flex-grow: 1;
+  height: 40px;
+  background: transparent;
+  border: 1px solid var(--fg);
+  position: relative;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--fg);
+  width: 0%;
+}
+
+.bar-value {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--bg);
+  mix-blend-mode: difference;
+}
+
+.bar-row--slim .bar-label {
+  width: 90px;
+  font-size: 0.6rem;
+}
+
+.bar-row--slim .bar-track {
+  height: 16px;
+}
+
+/* fold 5 demo — a soft, LIGHT AI-chat renderer that breaks from the
+   brutalist page: Inter type, rounded bubbles, a violet accent. The demo
+   plays out like a real chat screen — a question is typed into the
+   composer, sent, then the assistant loads and streams the answer with a
+   live widget. Everything is scoped to .demo-box so the rest of the page
+   is untouched. Local design tokens: */
+
+.demo-box {
+  --demo-bg: #faf9f6;
+  --demo-panel: #ffffff;
+  --demo-line: #ecebe6;
+  --demo-text: #1a1a1a;
+  --demo-dim: #9a978f;
+  --demo-accent: #111111;
+  --demo-accent-2: #111111;
+
+  border: none;
+  border-radius: 20px;
+  padding: 1.25rem 1.35rem 1.05rem;
+  max-width: 620px;
+  background: var(--demo-bg);
+  color: var(--demo-text);
+  font-family: var(--font-inter), "Inter", var(--font-main);
+  box-shadow: 0 30px 70px -34px rgba(30, 28, 24, 0.35),
+    inset 0 0 0 1px rgba(30, 28, 24, 0.05);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Inter across all descendants — overrides the page's mono/helvetica type. */
+.demo-box,
+.demo-box .text-micro,
+.demo-box .bar-label,
+.demo-box .bar-value {
+  font-family: var(--font-inter), "Inter", var(--font-main);
+}
+
+.demo-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--demo-line);
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.05rem;
+  color: var(--demo-dim);
+}
+
+/* Editorial serif title, matching the reference's page heading. */
+.demo-header .demo-title {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--demo-text);
+  text-transform: none;
+}
+
+/* Connection cue on the right, with a small live pulse dot. */
+.demo-header .demo-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--demo-dim);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.demo-header .demo-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #2fbf71;
+  animation: demo-pulse 1.8s ease-out infinite;
+}
+
+@keyframes demo-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(47, 191, 113, 0.5); }
+  70% { box-shadow: 0 0 0 6px rgba(47, 191, 113, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(47, 191, 113, 0); }
+}
+
+/* --- chat thread: bubbles fade/slide in as the exchange plays out --- */
+.chat-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  padding: 0.25rem 0.15rem 0.4rem;
+}
+
+/* Both messages hold their layout space from the start (invisible, not
+   removed) so the demo box keeps a constant height while the conversation
+   streams in — the answer's full size, including the widget, is reserved
+   up front and nothing jumps as bubbles reveal. */
+.chat-msg {
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.42s ease, transform 0.42s ease;
+}
+
+.chat-msg.revealed {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+.chat-msg--user { justify-content: flex-end; }
+.chat-msg--bot { justify-content: flex-start; }
+
+/* Assistant slot: the answer bubble reserves the space, and the "thinking"
+   dots overlay its top-left, so showing/hiding them shifts nothing. */
+.chat-assistant {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+
+  /* The whole demo reads monochrome, matching the reference. Keeping
+     --demo-accent black here means the widget card label and the allocation
+     bars stay in the same ink as everything else. */
+  --demo-accent: #1a1a1a;
+}
+
+.chat-bubble {
+  max-width: 88%;
+  padding: 0.6rem 0.85rem;
+  border-radius: 18px;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* User turn: a solid black pill, right-aligned, like the reference. */
+.chat-msg--user .chat-bubble {
+  background: #0d0d0d;
+  color: #fff;
+  padding: 0.55rem 1rem;
+  border-radius: 18px;
+  box-shadow: 0 12px 26px -16px rgba(13, 13, 13, 0.6);
+}
+
+/* Assistant turn: no bubble chrome — serif prose straight on the canvas,
+   with a small "Assistant" role label above it. */
+.chat-msg--bot .chat-bubble {
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  background: transparent;
+  color: var(--demo-text);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* "Assistant" role label above the answer. */
+.chat-role {
+  color: var(--demo-dim);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+}
+
+/* Assistant "thinking" indicator shown before the answer streams in. It is
+   positioned over the top-left of the (reserved but still-hidden) answer
+   bubble, so it appears exactly where the reply will start and toggling it
+   never changes the box height. */
+.chat-typing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  gap: 5px;
+  padding: 0.7rem 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.chat-typing.revealed { opacity: 1; }
+
+.chat-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--demo-dim);
+  animation: demo-bounce 1.2s ease-in-out infinite;
+}
+
+.chat-typing span:nth-child(2) { animation-delay: 0.15s; }
+.chat-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes demo-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-5px); opacity: 1; }
+}
+
+.demo-text {
+  font-family: var(--font-serif), Georgia, "Times New Roman", serif;
+  font-size: 0.98rem;
+  line-height: 1.55;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--demo-text);
+  font-weight: 400;
+}
+
+/* The widget card, nested inside the assistant bubble. */
+.demo-card {
+  width: 100%;
+  margin: 0.85rem 0;
+  background: var(--demo-panel);
+  border: none;
+  border-radius: 14px;
+  box-shadow: 0 20px 44px -26px rgba(30, 28, 24, 0.4),
+    inset 0 0 0 1px rgba(30, 28, 24, 0.05);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.demo-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--demo-line);
+  padding-bottom: 0.6rem;
+  color: var(--demo-dim);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+/* Allocation bars inside the demo card: rounded, tinted tracks with
+   gradient accent fills and per-row hues. */
+.demo-box .bar-track {
+  background: rgba(30, 28, 24, 0.07);
+  border: none;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+/* Monochrome fills, graduated from ink to soft grey down the rows. */
+.demo-box .bar-fill {
+  background: #1a1a1a;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.demo-box .bar-row--slim:nth-of-type(2) .bar-fill { background: #4a4844; }
+.demo-box .bar-row--slim:nth-of-type(3) .bar-fill { background: #7a776f; }
+.demo-box .bar-row--slim:nth-of-type(4) .bar-fill { background: #a8a49a; }
+
+.demo-box .bar-label {
+  color: var(--demo-dim);
+  font-weight: 500;
+}
+
+.demo-box .bar-value {
+  color: var(--demo-text);
+  mix-blend-mode: normal;
+  font-weight: 600;
+}
+
+/* --- composer: the question is typed here, then "sent" --- */
+/* The whole composer is one floating white pill: the text sits on the left,
+   the black circular send button hugs the right edge (matching the
+   reference), with no divider above it. */
+.chat-inputbar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+  padding: 0.4rem 0.4rem 0.4rem 1.1rem;
+  background: var(--demo-panel);
+  border-radius: 999px;
+  box-shadow: 0 16px 40px -26px rgba(30, 28, 24, 0.4),
+    inset 0 0 0 1px rgba(30, 28, 24, 0.06);
+}
+
+.chat-input {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  background: transparent;
+  border: none;
+  color: var(--demo-text);
+  font-size: 0.9rem;
+}
+
+.chat-input-text { white-space: pre-wrap; }
+
+/* Placeholder while the composer is empty. */
+.chat-input-text:empty::before {
+  content: "Hi! How are you?";
+  color: var(--demo-dim);
+}
+
+.chat-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 1px;
+  background: var(--demo-accent);
+  animation: demo-blink 1s steps(1) infinite;
+}
+
+.demo-box.sent .chat-caret { display: none; }
+
+@keyframes demo-blink {
+  0%, 50% { opacity: 1; }
+  50.01%, 100% { opacity: 0; }
+}
+
+.chat-send {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: none;
+  background: #0d0d0d;
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: default;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 18px -10px rgba(13, 13, 13, 0.7);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.chat-send.active {
+  transform: scale(0.9);
+  filter: brightness(1.4);
+}
+
+/* notification card (site-wide motif) */
+
+.notif-card {
+  width: fit-content;
+  max-width: 340px;
+  background: var(--bg);
+  border: 1px solid var(--fg);
+  box-shadow: 6px 6px 0 var(--fg);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+}
+
+.notif-card-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  border-bottom: 1px solid var(--fg);
+  padding-bottom: 0.4rem;
+}
+
+/* CTAs */
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.cta-btn {
+  display: inline-block;
+  border: 1px solid var(--fg);
+  padding: 0.9rem 1.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cta-btn:hover {
+  background: var(--fg);
+  color: var(--bg);
+  text-decoration: none;
+}
+
+/* Fold 1 primary CTA: filled by default, inverts on hover. */
+.cta-btn--primary {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.cta-btn--primary:hover {
+  background: transparent;
+  color: var(--fg);
+}
+
+/* Secondary CTA rendered as a plain text link (fold 1 "Resume"). */
+.cta-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* footer */
+
+footer {
+  padding: 6vh 0 2vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 860px) {
+  /* Four-icon rows drop to a 2x2 grid on narrow screens. */
+  .cell-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* The fold 2 triad stays a single row of three: small icon cells read as
+     one clean group, and wrapping to 2+1 would unbalance it. */
+  .cell-row--3 {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5vw;
+  }
+
+  .compare-row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .work-card,
+  .work-card:nth-child(even) {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
+  .demo-card {
+    box-shadow: 0 12px 30px -22px rgba(108, 92, 231, 0.55);
+  }
+
+  .chat-bubble {
+    max-width: 94%;
+    font-size: 0.88rem;
+  }
+}
+
+
+
+
