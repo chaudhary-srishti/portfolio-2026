@@ -1008,10 +1008,20 @@ export default function Home() {
                         <a className="cta-btn" href="mailto:csrishti99@gmail.com">
                             EMAIL ME
                         </a>
-                        <a className="cta-btn" href="#">
+                        <a
+                            className="cta-btn"
+                            href="https://www.linkedin.com/in/chaudhary-srishti/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
                             LINKEDIN
                         </a>
-                        <a className="cta-btn" href="#">
+                        <a
+                            className="cta-btn"
+                            href="/resume.pdf"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
                             RESUME
                         </a>
                     </div>
@@ -1025,8 +1035,13 @@ export default function Home() {
                         <a href="#fold7">ABOUT</a>
                         <a href="#fold8">CONTACT</a>
                         <span>·</span>
-                        <a href="#">LINKEDIN</a>
-                        <a href="#">GITHUB</a>
+                        <a
+                            href="https://www.linkedin.com/in/chaudhary-srishti/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            LINKEDIN
+                        </a>
                         <a href="mailto:csrishti99@gmail.com">EMAIL</a>
                     </div>
                     <div className="text-micro stream-target" data-speed="6" data-chunk-size="2">

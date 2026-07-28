@@ -19,10 +19,34 @@ const newsreader = Newsreader({
   variable: "--font-serif",
 });
 
+// metadataBase lets Next resolve the absolute URLs social crawlers require
+// (including the generated opengraph-image). Set NEXT_PUBLIC_SITE_URL to the
+// deployed origin; on Vercel it falls back to the production URL automatically.
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined);
+
+const title = "FULL-STACK ENGINEER // FRONTEND & AI INTERFACES";
+const description =
+  "Full-stack engineer, frontend and AI interfaces. Shipped a production streaming-UI protocol for AI products in 2023, before the industry's own tooling left the experimental stage.";
+
 export const metadata: Metadata = {
-  title: "FULL-STACK ENGINEER // FRONTEND & AI INTERFACES",
-  description:
-    "Full-stack engineer, frontend and AI interfaces. Shipped a production streaming-UI protocol for AI products in 2023, before the industry's own tooling left the experimental stage.",
+  metadataBase: siteUrl ? new URL(siteUrl) : undefined,
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    type: "website",
+    url: siteUrl,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+  },
 };
 
 export default function RootLayout({

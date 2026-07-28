@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio
 
-## Getting Started
+A single-page portfolio for a front-end-focused full-stack engineer working on
+AI, multi-agent, and workflow interfaces. The whole page renders itself the way
+an LLM emits a response: each fold streams in token by token on first scroll,
+and widget cards (charts, stat rows, a live chat demo) mount mid-stream rather
+than after. It's a design motif, not a real model call, the page ships as static
+content.
 
-First, run the development server:
+## Tech stack
+
+- **[Next.js 16](https://nextjs.org)** (App Router, Turbopack)
+- **React 19** + **TypeScript**
+- **Tailwind CSS v4** (via PostCSS) alongside hand-written CSS in `app/globals.css`
+- **[iconsax-react](https://iconsax-react.pages.dev/)** for icons (Linear variant, `currentColor`)
+- **[next/font](https://nextjs.org/docs/app/building-your-application/optimizing/fonts)** self-hosting Inter and Newsreader
+- **[next/og](https://nextjs.org/docs/app/api-reference/functions/image-response)** for the generated social share image
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the dev server (Turbopack) |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/
+  layout.tsx           Root layout, fonts, and page metadata (title, OG/Twitter)
+  page.tsx             The single-page portfolio and its streaming animation logic
+  globals.css          Design tokens and all component styles
+  opengraph-image.tsx  Generated 1200×630 social share card
+public/
+  resume.pdf           Résumé linked from the CTA (add this file)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Motion
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Every fold streams in on first scroll into view, animating once per session and
+resolving instantly if the reader scrolls past. `prefers-reduced-motion` is
+respected: the type-in is skipped and the fully resolved page renders at once.
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Deploys to [Vercel](https://vercel.com) with no configuration.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The generated Open Graph image needs an absolute site URL. On Vercel this is
+detected automatically; anywhere else, set the deployed origin so social
+previews resolve:
+
+```bash
+NEXT_PUBLIC_SITE_URL=https://your-domain.com
+```
