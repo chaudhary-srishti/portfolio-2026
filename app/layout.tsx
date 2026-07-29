@@ -20,13 +20,9 @@ const newsreader = Newsreader({
 });
 
 // metadataBase lets Next resolve the absolute URLs social crawlers require
-// (including the generated opengraph-image). Set NEXT_PUBLIC_SITE_URL to the
-// deployed origin; on Vercel it falls back to the production URL automatically.
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : undefined);
+// (including the generated opengraph-image). genea.dev is the canonical origin;
+// set NEXT_PUBLIC_SITE_URL to override it (e.g. a preview deployment).
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://genea.dev";
 
 const title = "FULL-STACK ENGINEER // FRONTEND & AI INTERFACES";
 const description =
