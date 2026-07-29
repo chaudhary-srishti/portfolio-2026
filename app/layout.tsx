@@ -24,7 +24,7 @@ const newsreader = Newsreader({
 // set NEXT_PUBLIC_SITE_URL to override it (e.g. a preview deployment).
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://genea.dev";
 
-const title = "FULL-STACK ENGINEER // FRONTEND & AI INTERFACES";
+const title = "full-stack engineer | front-end & agent interfaces";
 const description =
   "Full-stack engineer, frontend and AI interfaces. Shipped a production streaming-UI protocol for AI products in 2023, before the industry's own tooling left the experimental stage.";
 
