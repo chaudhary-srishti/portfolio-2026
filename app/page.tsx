@@ -1050,6 +1050,11 @@ export default function Home() {
                     <div className="text-micro stream-target" data-speed="10">
                         END OF TRANSMISSION //
                     </div>
+                    {/*
+                      genea · γενεά (gk.) — "origin, birth, generation, lineage:
+                      the source a line descends from." every token stream on this
+                      page traces back to where it began. so does the name on the door.
+                    */}
                 </footer>
 
                 <div id="stream-sentinel" style={{ height: 1 }} />
