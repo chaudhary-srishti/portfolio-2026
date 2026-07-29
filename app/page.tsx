@@ -1016,14 +1016,6 @@ export default function Home() {
                         >
                             LINKEDIN
                         </a>
-                        <a
-                            className="cta-btn"
-                            href="/resume.pdf"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            RESUME
-                        </a>
                     </div>
                 </section>
 
