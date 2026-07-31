@@ -1,9 +1,47 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Chart2, Grid1, Flash } from "iconsax-react";
 
+const EMAIL = "csrishti99@gmail.com";
+
 export default function Home() {
+    // The mailto: link is unreliable when no desktop mail client is registered,
+    // so the email actions copy the address to the clipboard and confirm with a
+    // transient banner instead.
+    const [copied, setCopied] = useState(false);
+    const copyTimer = useRef<number | null>(null);
+
+    const copyEmail = async () => {
+        try {
+            await navigator.clipboard.writeText(EMAIL);
+        } catch {
+            // Fallback for browsers/contexts without the async clipboard API.
+            const ta = document.createElement("textarea");
+            ta.value = EMAIL;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand("copy");
+            } catch {
+                /* clipboard unavailable; the banner still shows the address */
+            }
+            document.body.removeChild(ta);
+        }
+
+        setCopied(true);
+        if (copyTimer.current) clearTimeout(copyTimer.current);
+        copyTimer.current = window.setTimeout(() => setCopied(false), 2400);
+    };
+
+    useEffect(() => {
+        return () => {
+            if (copyTimer.current) clearTimeout(copyTimer.current);
+        };
+    }, []);
+
     useEffect(() => {
         // --- Tokenize every stream target into per-character spans ---
         function prepareStreams() {
@@ -1005,9 +1043,13 @@ export default function Home() {
                     </div>
 
                     <div className="cta-row widget" style={{ marginTop: "5vh" }}>
-                        <a className="cta-btn" href="mailto:csrishti99@gmail.com">
+                        <button
+                            type="button"
+                            className="cta-btn"
+                            onClick={copyEmail}
+                        >
                             EMAIL ME
-                        </a>
+                        </button>
                         <a
                             className="cta-btn"
                             href="https://www.linkedin.com/in/chaudhary-srishti/"
@@ -1022,10 +1064,13 @@ export default function Home() {
                 {/* FOOTER */}
                 <footer data-stream-block style={{ display: "none" }}>
                     <div className="footer-row text-micro widget">
-                        <a href="#hero">HOME</a>
-                        <a href="#fold6">WORK</a>
-                        <a href="#fold7">ABOUT</a>
-                        <span>·</span>
+                        <button
+                            type="button"
+                            className="footer-link"
+                            onClick={copyEmail}
+                        >
+                            EMAIL
+                        </button>
                         <a
                             href="https://www.linkedin.com/in/chaudhary-srishti/"
                             target="_blank"
@@ -1033,7 +1078,6 @@ export default function Home() {
                         >
                             LINKEDIN
                         </a>
-                        <a href="mailto:csrishti99@gmail.com">EMAIL</a>
                     </div>
                     <div className="text-micro stream-target" data-speed="6" data-chunk-size="2">
                         © 2026 · BUILT WITH CLAUDE CODE
@@ -1050,6 +1094,15 @@ export default function Home() {
 
                 <div id="stream-sentinel" style={{ height: 1 }} />
             </main>
+
+            <div
+                className={`copy-banner${copied ? " show" : ""}`}
+                role="status"
+                aria-live="polite"
+            >
+                <span className="copy-banner-label">COPIED</span>
+                <span className="copy-banner-email">{EMAIL}</span>
+            </div>
         </>
     );
 }
