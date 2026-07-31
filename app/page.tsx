@@ -1025,7 +1025,6 @@ export default function Home() {
                         <a href="#hero">HOME</a>
                         <a href="#fold6">WORK</a>
                         <a href="#fold7">ABOUT</a>
-                        <a href="#fold8">CONTACT</a>
                         <span>·</span>
                         <a
                             href="https://www.linkedin.com/in/chaudhary-srishti/"
