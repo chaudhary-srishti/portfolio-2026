@@ -389,64 +389,48 @@ export default function Home() {
 
         prepareStreams();
 
-        // Every fold below the hero is a pending response block; it doesn't
-        // exist on the page until the reader scrolls to the end of the output.
+        // Every fold below the hero is a pending response block, revealed in
+        // document order. Loading is detached from scrolling: once the hero
+        // finishes, the remaining folds stream in on their own, one after
+        // another, no matter where the reader has (or hasn't) scrolled.
         const queue: HTMLElement[] = Array.from(
             document.querySelectorAll<HTMLElement>("[data-stream-block]")
         );
 
-        const sentinel = document.getElementById("stream-sentinel");
-        let heroDone = false;
-        let busy = false;
         let disposed = false;
 
-        function sentinelInView() {
-            if (!sentinel) return false;
-            return sentinel.getBoundingClientRect().top <= window.innerHeight;
+        // Breathing pause between one fold finishing and the next starting.
+        const INTER_FOLD_DELAY = 600;
+
+        async function streamAllSequentially() {
+            for (const block of queue) {
+                if (disposed) return;
+                await streamBlockSequentially(block);
+                if (disposed) return;
+                await wait(INTER_FOLD_DELAY);
+            }
         }
 
-        async function maybeStreamNext() {
-            if (disposed || busy || !heroDone || queue.length === 0) return;
-            if (!sentinelInView()) return;
-
-            busy = true;
-            const next = queue.shift()!;
-            await streamBlockSequentially(next);
-            busy = false;
-
-            // The page just grew; if the reader is still at the end, keep going.
-            maybeStreamNext();
-        }
-
-        // First fold streams on load.
+        // The hero streams shortly after landing; the rest follow automatically
+        // on a timer, so the whole page fills itself in like a live response.
         const heroTimeout = setTimeout(() => {
             const hero = document.getElementById("hero");
             if (!hero) return;
             streamBlockSequentially(hero).then(() => {
-                heroDone = true;
-                maybeStreamNext();
+                if (disposed) return;
+                streamAllSequentially();
             });
         }, 500);
-
-        const sentinelObserver = new IntersectionObserver(() => {
-            maybeStreamNext();
-        });
-        if (sentinel) sentinelObserver.observe(sentinel);
-
-        const onScroll = () => maybeStreamNext();
-        window.addEventListener("scroll", onScroll, { passive: true });
 
         return () => {
             disposed = true;
             clearTimeout(heroTimeout);
-            sentinelObserver.disconnect();
-            window.removeEventListener("scroll", onScroll);
         };
     }, []);
 
     return (
         <>
-            <div className="rotated-text text-micro">
+            <div className="rotated-text text-micro hidden md:flex">
                 OUTPUT LOG // STREAMPARSER_SESSION // STATUS: STREAMING //
             </div>
 
@@ -1110,7 +1094,7 @@ export default function Home() {
                         </a>
                     </div>
                     <div className="text-micro stream-target" data-speed="6" data-chunk-size="2">
-                        © 2026 · BUILT WITH CLAUDE CODE
+                        © 2026 · GENEA DEV
                     </div>
                     <div className="text-micro stream-target" data-speed="10">
                         END OF TRANSMISSION //
@@ -1122,7 +1106,6 @@ export default function Home() {
                     */}
                 </footer>
 
-                <div id="stream-sentinel" style={{ height: 1 }} />
             </main>
 
             <div
