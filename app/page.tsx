@@ -877,7 +877,12 @@ export default function Home() {
                     </div>
 
                     <div className="work-grid">
-                        <div className="work-card widget">
+                        <a
+                            className="work-card widget"
+                            href="https://www.rafa.ai/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
                             <div className="work-meta text-micro">
                                 <span>SYS. 01</span>
                                 <span>PRODUCTION</span>
@@ -906,9 +911,14 @@ export default function Home() {
                                 the frontend proxy layer through the backend functions
                                 handling custodian, CRM, and payment data.
                             </div>
-                        </div>
+                        </a>
 
-                        <div className="work-card widget">
+                        <a
+                            className="work-card widget"
+                            href="https://www.rafa.ai/individual-investors"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
                             <div className="work-meta text-micro">
                                 <span>SYS. 02</span>
                                 <span>CONSUMER APP</span>
@@ -933,7 +943,7 @@ export default function Home() {
                                 aggregation that later carried into the advisor platform
                                 above.
                             </div>
-                        </div>
+                        </a>
 
                         <div className="work-card widget">
                             <div className="work-meta text-micro">
@@ -956,7 +966,12 @@ export default function Home() {
                             </div>
                         </div>
 
-                        <div className="work-card widget">
+                        <a
+                            className="work-card widget"
+                            href="https://fin.link/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
                             <div className="work-meta text-micro">
                                 <span>SYS. 04</span>
                                 <span>WEB + API</span>
@@ -970,7 +985,7 @@ export default function Home() {
                                 messaging, a social feed, and an M&amp;A marketplace connecting
                                 advisors to buyers and sellers.
                             </div>
-                        </div>
+                        </a>
                     </div>
                 </section>
 
@@ -1058,6 +1073,14 @@ export default function Home() {
                         >
                             LINKEDIN
                         </a>
+                        <a
+                            className="cta-btn"
+                            href="/resume.pdf"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            RESUME
+                        </a>
                     </div>
                 </section>
 
@@ -1077,6 +1100,13 @@ export default function Home() {
                             rel="noopener noreferrer"
                         >
                             LINKEDIN
+                        </a>
+                        <a
+                            href="https://github.com/chaudhary-srishti"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            GITHUB
                         </a>
                     </div>
                     <div className="text-micro stream-target" data-speed="6" data-chunk-size="2">

@@ -366,6 +366,28 @@ section {
   margin-top: 10vh;
 }
 
+/* Cards that link out are whole-card anchors. Suppress the global link
+   underline-on-hover (it would underline every line in the card) and give a
+   subtle lift in the site's hard-shadow language to signal they're clickable. */
+a.work-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+a.work-card:hover {
+  text-decoration: none;
+  transform: translate(-3px, -3px);
+  box-shadow: 6px 6px 0 var(--fg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a.work-card {
+    transition: box-shadow 0.15s ease;
+  }
+  a.work-card:hover {
+    transform: none;
+  }
+}
+
 .work-meta {
   display: flex;
   justify-content: space-between;
